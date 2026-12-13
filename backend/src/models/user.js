@@ -26,7 +26,8 @@ const userSchema = new mongoose.Schema({
 
     department : {
         type : String,
-        enum : ["B-Tech","MBA"]
+        enum : ["B-Tech","MBA"],
+        default : "B-Tech"
     }
 })
 
