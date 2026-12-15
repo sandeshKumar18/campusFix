@@ -13,8 +13,14 @@ const viewSchema = new mongoose.Schema({
     },
 
     image : {
-        type : String,
-        required : true,
+        secure_url : {
+            type : String , 
+            required : true
+        },
+        public_id : {
+            type : String, 
+            required : true,
+        }
     },
 
     caption : {

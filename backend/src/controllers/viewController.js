@@ -28,7 +28,10 @@ async function addNewView(req,res) {
         const newView = await viewModel.create({
             userId : user._id,
             username : user.name,
-            image : imageUpload.secure_url,
+            image : {
+                secure_url : imageUpload.secure_url,
+                public_id : imageUpload.public_id
+            },
             caption,
             place
         })
@@ -105,7 +108,10 @@ async function updateView(req,res) {
                 resource_type : "image"
             })
 
-            updateData.image = updatedImage.secure_url
+            updateData.image = {
+                secure_url : updatedImage.secure_url,
+                public_id : updatedImage.public_id
+            }
         }
 
 
@@ -157,4 +163,60 @@ async function updateView(req,res) {
     
 }
 
-module.exports = {addNewView , updateView}
+async function deleteView(req,res) {
+
+    try {
+
+        const { postId } = req.params;
+        const user = req.user;
+
+        
+
+        if(!mongoose.Types.ObjectId.isValid(postId)) {
+            return res.json({
+                success : false,
+                message : "Invalid PostId "
+            })
+        }
+
+        const deletedPost = await viewModel.findOneAndDelete({_id : postId , userId : user._id});
+
+        if(!deletedPost) {
+            return res.status(404).json({
+                success : false,
+                message : "Post not exist or Unauthorized"
+            })
+        }
+
+        const imageDeletion = true;
+        if(deletedPost.image?.public_id) {
+
+            try {
+                await cloudinary.uploader.destroy(deletedPost.image.public_id
+                    , 
+                    { resource_type : "image" }
+                );
+            } catch(err) {
+                imageDeletion = false;
+                console.log("Cloudinary deletion failed", err)
+            }
+        }
+
+        
+
+        return res.status(200).json({
+            success : true,
+            message : imageDeletion ? 
+                "Post deleted successfully" :
+                "Post deleted but cloudinary deletion failed, no problem"
+        });
+
+    } catch(err) {
+        return res.status(500).json({
+            success : false,
+            message : "Post deletion failed"
+        })
+    }
+}
+
+module.exports = {addNewView , updateView, deleteView}
