@@ -9,6 +9,7 @@ const connectCloudinary = require('./config/cloudinary.js')
 const authRoutes = require('./routes/authRoutes.js')
 const viewRoutes = require('./routes/viewRoutes.js')
 const messageRoutes = require('./routes/messageRoutes.js')
+const adminRoutes = require('./routes/adminRoutes.js')
 
 
 const app = express()
@@ -23,6 +24,7 @@ app.use(cors())
 app.use("/auth", authRoutes)
 app.use("/view", viewRoutes)
 app.use("/message", messageRoutes)
+app.use("/admin", adminRoutes)
 
 
 module.exports = app
